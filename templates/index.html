@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Email Sender</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>MailFlow</h1>
+            <p>Effortless, reliable, and elegant bulk email dispatching.</p>
+        </header>
+
+        <main id="app-content">
+            <!-- Tabs Navigation -->
+            <div class="tabs-nav" id="tabs-nav">
+                <button type="button" class="tab-btn active" data-tab="tab-setup">1. Setup</button>
+                <button type="button" class="tab-btn" data-tab="tab-content">2. Content</button>
+                <button type="button" class="tab-btn" data-tab="tab-recipients">3. Recipients</button>
+                <button type="button" class="tab-btn" data-tab="tab-review">4. Review</button>
+            </div>
+
+            <form id="email-form" class="fade-in">
+                <!-- TAB 1: SETUP -->
+                <div class="tab-content active" id="tab-setup">
+                    <div class="section-title">SMTP Configuration</div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="host">SMTP Host</label>
+                            <input type="text" id="host" name="host" placeholder="smtp.gmail.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="port">SMTP Port</label>
+                            <input type="number" id="port" name="port" placeholder="587" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="username">Email Address</label>
+                            <input type="email" id="username" name="username" placeholder="you@example.com" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">App Password</label>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <div class="tab-actions right">
+                        <button type="button" class="btn-primary next-btn" data-next="tab-content" style="width: auto; margin-top: 0;">Next: Content</button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: CONTENT -->
+                <div class="tab-content" id="tab-content">
+                    <div class="section-title">Email Content</div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" placeholder="Application for Role" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message Body</label>
+                        <textarea id="message" name="message" rows="6" placeholder="Dear Hiring Manager..." required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="attachment" class="file-upload-label">
+                            <span class="btn-secondary">Upload Resume/File</span>
+                            <input type="file" id="attachment" name="attachment" class="file-input">
+                            <span id="file-name">No file chosen</span>
+                        </label>
+                    </div>
+                    <div class="tab-actions space-between" style="align-items: center;">
+                        <button type="button" class="btn-secondary prev-btn" data-prev="tab-setup">Back to Setup</button>
+                        <button type="button" class="btn-primary next-btn" data-next="tab-recipients" style="width: auto; margin-top: 0;">Next: Recipients</button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: RECIPIENTS -->
+                <div class="tab-content" id="tab-recipients">
+                    <div class="section-title">Email Recipients</div>
+                    <div class="form-group">
+                        <label for="emails_text">Email Addresses (Extracts automatically from text)</label>
+                        <textarea id="emails_text" name="emails_text" rows="8" placeholder="Paste a block of text, CSV, or list containing emails..." required></textarea>
+                    </div>
+                    <div class="tab-actions space-between" style="align-items: center;">
+                        <button type="button" class="btn-secondary prev-btn" data-prev="tab-content">Back to Content</button>
+                        <button type="button" class="btn-primary next-btn" data-next="tab-review" style="width: auto; margin-top: 0;">Next: Review</button>
+                    </div>
+                </div>
+
+                <!-- TAB 4: REVIEW -->
+                <div class="tab-content" id="tab-review">
+                    <div class="section-title">Review & Send</div>
+                    
+                    <div class="review-summary">
+                        <div class="summary-item">
+                            <span class="summary-label">Sender:</span>
+                            <span class="summary-value" id="review-sender">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Subject:</span>
+                            <span class="summary-value" id="review-subject">-</span>
+                        </div>
+                        <div class="summary-item">
+                            <span class="summary-label">Valid Recipients:</span>
+                            <span class="summary-value highlight" id="review-count">0</span>
+                        </div>
+                    </div>
+
+                    <div class="test-email-section">
+                        <p>Send a test email to yourself to verify the formatting and attachment.</p>
+                        <button type="button" id="test-email-btn" class="btn-secondary">
+                            <span class="btn-text">Send Test Email to Myself</span>
+                        </button>
+                        <div id="test-loader" class="spinner-dark hidden"></div>
+                        <div id="test-email-msg" class="test-msg hidden"></div>
+                    </div>
+
+                    <div class="tab-actions space-between" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 2rem; align-items: center;">
+                        <button type="button" class="btn-secondary prev-btn" data-prev="tab-recipients">Back to Recipients</button>
+                        <button type="submit" id="submit-btn" class="btn-primary" style="width: auto; margin-top: 0;">
+                            <span class="btn-text">Confirm & Start Bulk Sending</span>
+                            <div class="spinner hidden" id="main-spinner"></div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- PROGRESS CONTAINER -->
+            <div id="progress-container" class="hidden">
+                <div class="progress-header">
+                    <h2>Sending Progress</h2>
+                    <span id="progress-text">0 / 0</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-pending">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-sent">0</div>
+                        <div class="stat-label">Sent</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="stat-failed">0</div>
+                        <div class="stat-label">Failed</div>
+                    </div>
+                </div>
+
+                <div class="email-list-container">
+                    <h3>Detailed Status</h3>
+                    <ul id="email-list" class="email-list">
+                        <!-- Items injected by JS -->
+                    </ul>
+                </div>
+                
+                <button type="button" id="new-job-btn" class="btn-secondary hidden" style="margin-top: 2rem;">Start New Job</button>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
