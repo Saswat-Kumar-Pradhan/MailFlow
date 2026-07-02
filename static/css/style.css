@@ -307,7 +307,7 @@ textarea:focus {
     padding: 0.75rem 0;
     border-bottom: 1px solid var(--border-color);
     font-size: 0.9rem;
-    animation: fadeIn 0.3s ease-out forwards;
+    /* animation: fadeIn 0.3s ease-out forwards; */
 }
 
 .email-item:last-child {
@@ -499,4 +499,26 @@ textarea:focus {
 
 .test-msg.error {
     color: var(--error);
+}
+
+/* Watermark */
+.watermark {
+    position: fixed !important;
+    top: 94vh;
+    left: 0.8rem;
+    font-size: 2vh;
+    color: #b3b3b3;
+    z-index: 9999;
+    line-height: 1.2;
+    font-weight: 300;
+    opacity: 0.6;
+    pointer-events: auto;
+}
+
+.watermark a {
+    transition: opacity 0.3s ease;
+}
+
+.watermark a:hover {
+    opacity: 1;
 }

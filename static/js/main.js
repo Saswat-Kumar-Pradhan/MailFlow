@@ -218,7 +218,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (error) {
                 console.error("Polling error:", error);
             }
-        }, 1000);
+        }, 3000);
     }
 
     function updateProgressUI(data) {
