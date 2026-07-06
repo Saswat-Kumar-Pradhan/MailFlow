@@ -37,7 +37,7 @@ def extract_emails(text: str) -> list:
 
 @app.get("/", response_class=HTMLResponse)
 async def read_root(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse("index.html", context={"request": request})
 
 @app.post("/send")
 async def send_emails(
